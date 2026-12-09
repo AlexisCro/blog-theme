@@ -1,0 +1,10 @@
+{{/*
+  Mesure d'audience GoatCounter (sans cookie). Active seulement :
+  - en production (`hugo` et non `hugo server`) ;
+  - si un code de site valide est renseigné dans data/site.yaml (clé `goatcounter`).
+*/}}
+{{- $data := hugo.Data.site | default dict -}}
+{{- $code := $data.goatcounter | default "" | string -}}
+{{- if and hugo.IsProduction (findRE `^[a-z0-9-]+$` $code) }}
+<script data-goatcounter="https://{{ $code }}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+{{- end }}

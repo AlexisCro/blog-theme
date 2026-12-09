@@ -1,0 +1,32 @@
+{{- $siteTitle := partial "site/title.html" . -}}
+{{- $siteDescription := partial "site/description.html" . -}}
+{{- $description := "" -}}
+{{- if .IsHome -}}
+  {{- $description = .Description | default $siteDescription -}}
+{{- else -}}
+  {{- $description = .Description | default .Summary | default $siteDescription -}}
+{{- end -}}
+{{- $description = $description | plainify | htmlUnescape | strings.TrimSpace | truncate 160 -}}
+{{- $pageTitle := cond (eq .Kind "404") (i18n "not_found_title") .Title -}}
+{{- $title := cond .IsHome $siteTitle (printf "%s · %s" $pageTitle $siteTitle) -}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ $title }}</title>
+{{ with $description }}<meta name="description" content="{{ . }}">{{ end }}
+<link rel="canonical" href="{{ .Permalink }}">
+
+<meta property="og:site_name" content="{{ $siteTitle }}">
+<meta property="og:title" content="{{ cond .IsHome $siteTitle $pageTitle }}">
+{{ with $description }}<meta property="og:description" content="{{ . }}">{{ end }}
+<meta property="og:type" content="{{ cond .IsPage "article" "website" }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:locale" content="{{ replace (site.Language.Locale | default "fr-FR") "-" "_" }}">
+
+{{- with .AlternativeOutputFormats.Get "rss" }}
+<link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}" title="{{ $siteTitle }}">
+{{- end }}
+
+{{- $css := resources.Get "css/main.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{ partial "head/theme-vars.html" . }}
+{{ partial "head/analytics.html" . }}

@@ -1,0 +1,7 @@
+{{ define "main" }}
+  <div class="container">
+    <h1>{{ .Title | default (partial "site/title.html" .) }}</h1>
+    {{ with partial "site/description.html" . }}<p class="lead">{{ . }}</p>{{ end }}
+    {{ .Content }}
+  </div>
+{{ end }}

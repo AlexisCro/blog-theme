@@ -1,0 +1,3 @@
+{{/* Titre du site : data/site.yaml (éditable dans le CMS), sinon `title` de hugo.yaml. */}}
+{{- $data := hugo.Data.site | default dict -}}
+{{- return (or $data.title site.Title) -}}
