@@ -1,0 +1,4 @@
+# htmltest : vérifie le site d'exemple généré (liens internes, images, attributs alt…).
+DirectoryPath: exampleSite/public
+CheckExternal: false
+IgnoreDirectoryMissingTrailingSlash: true

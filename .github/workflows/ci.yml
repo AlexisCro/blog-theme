@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  HUGO_VERSION: 0.170.1
+  HTMLTEST_VERSION: 0.17.0
+
+jobs:
+  exemple:
+    name: Site d'exemple
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Installer Hugo
+        run: |
+          curl -fsSLo "${RUNNER_TEMP}/hugo.deb" \
+            "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
+          sudo dpkg -i "${RUNNER_TEMP}/hugo.deb"
+          hugo version
+
+      - name: Installer htmltest
+        run: |
+          curl -fsSL "https://github.com/wjdp/htmltest/releases/download/v${HTMLTEST_VERSION}/htmltest_${HTMLTEST_VERSION}_linux_amd64.tar.gz" \
+            | tar -xz -C "${RUNNER_TEMP}" htmltest
+          echo "${RUNNER_TEMP}" >> "${GITHUB_PATH}"
+
+      # Le site d'exemple trouve le squelette via themesDir: ../.. :
+      # le dépôt est extrait dans un dossier nommé « blog-theme ».
+      - name: Construire le site d'exemple
+        run: hugo --source exampleSite --gc --minify --panicOnWarning
+
+      - name: Vérifier le HTML
+        run: htmltest -c .htmltest.yml
