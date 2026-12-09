@@ -1,0 +1,13 @@
+# Site d'exemple : démontre toutes les fonctionnalités du squelette.
+# Lancer depuis ce dossier : hugo server
+baseURL: https://example.org/
+locale: fr-FR
+defaultContentLanguage: fr
+title: Site d'exemple
+
+# Le squelette est le dossier parent : ce dépôt doit être cloné dans un dossier nommé « blog-theme ».
+theme: blog-theme
+themesDir: ../..
+
+enableRobotsTXT: true
+disableKinds: [taxonomy, term]
