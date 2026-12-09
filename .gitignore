@@ -1,0 +1,14 @@
+# Sorties de build Hugo
+public/
+resources/_gen/
+.hugo_build.lock
+
+# Système et éditeurs
+.DS_Store
+.idea/
+.vscode/
+
+# Sécurité : aucun secret dans ce dépôt
+.env
+.env.*
+.claude/settings.local.json

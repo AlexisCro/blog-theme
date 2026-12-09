@@ -1,0 +1,289 @@
+# My Blog
+
+## Description rapide
+Ce markdown cadre un projet entièrement vibe codé avec Claude.
+
+Le but est de construire un **squelette entièrement configurable** de site type portfolio ou blog photographique, **sans serveur à maintenir** : un site statique hébergé sur GitHub Pages, administré par un CMS basé sur git.
+
+Ce document décrit l'architecture, le vocabulaire produit, les modules et la feuille de route en briques.
+
+> Une première version en Ruby on Rails a été abandonnée (code conservé dans le dépôt privé `my-blog`). Raison : trop de frameworks, de dépendances et d'infrastructure à maintenir pour un site vitrine.
+
+## Contexte
+Je suis développeur de base et également photographe et voyageur à mes heures perdues.
+Je souhaite une plateforme qui me permette de partager mes passions mais aussi, à terme, de vendre certaines de mes œuvres photographiques.
+
+Je ne veux plus dépendre de plateformes tierces qui multiplient mes outils : je veux mon propre site, que je peux mettre à jour **sans toucher au code**. Je ne serai peut-être pas le seul à le mettre à jour : ma compagne pourrait également.
+
+Enfin, un squelette totalement configurable permettrait de fournir le même système à d'autres personnes intéressées.
+
+## Principes directeurs
+- **Pas de serveur à héberger** : tout ce qui est dynamique (formulaire de contact, paiement, mesure d'audience) passe par des services externes.
+- **Le moins de dépendances possible** : pas de `node_modules`, pas de gem, pas de base de données. Un seul outil de build (Hugo) dont la version est figée.
+- **Le contenu vit dans git** : chaque modification faite dans l'espace administrateur est un commit. L'historique sert de sauvegarde.
+- **Tout est public** : le site publié et ses sources sont publics. Rien de confidentiel ne doit être commité (pas d'originaux, pas de secret).
+- **Squelette réutilisable** : le code du site est séparé du contenu, pour que d'autres puissent réutiliser le squelette avec leur propre contenu.
+
+## Technologies utilisées
+### Stack
+- **Hugo** (édition *extended*, version figée dans la CI) : générateur de site statique. Gabarits HTML en syntaxe Go template, contenu en Markdown, configuration et données en YAML/JSON. Traitement d'images intégré (redimensionnement, WebP).
+- **HTML, CSS et JavaScript natifs** : CSS avec variables (custom properties), JavaScript vanilla en modules ES, assemblé et minifié par Hugo (`js.Build`, `resources.Minify`). Pas de framework CSS ni JS.
+- **Polices** hébergées dans le squelette (fichiers `woff2`), sans appel à Google Fonts (RGPD).
+
+### Hébergement et services
+- **GitHub Pages** : hébergement du site, déployé par GitHub Actions.
+- **Nom de domaine personnalisé** pointé vers GitHub Pages, HTTPS fourni par GitHub.
+- **Pages CMS** (app.pagescms.org) : espace administrateur, branché sur le dépôt de contenu.
+- **Web3Forms** (ou Formspree) : réception du formulaire de contact par email.
+- **GoatCounter** : mesure d'audience sans cookie (pas de bandeau de consentement).
+- **Stripe Payment Links** : vente de tirages (brique ultérieure).
+
+### Qualité
+- Build Hugo strict en CI (`--panicOnWarning`) : un avertissement fait échouer le build.
+- **htmltest** sur le site généré : liens cassés, images manquantes, `alt` absents.
+- Dependabot uniquement pour les GitHub Actions et le sous-module du squelette.
+
+## Architecture
+### Deux dépôts publics
+| Dépôt | Rôle | Contenu |
+|---|---|---|
+| `blog-theme` | Le **squelette** | Gabarits Hugo (`layouts/`), CSS, JS, polices, gabarit de configuration Pages CMS, site d'exemple (`exampleSite/`), ce CDC et le skill `/brique` (`.claude/skills/`). Versionné par tags (`v1.0.0`, `v1.1.0`…). |
+| `site` | Le **site** | Contenu (`content/`), données de configuration (`data/`), images (`assets/images/`), configuration Hugo (`hugo.yaml`), configuration Pages CMS (`.pages.yml`), workflow de déploiement. |
+
+- Le site intègre le squelette comme **sous-module git** dans `themes/blog-theme`, figé sur un tag. Mettre à jour le squelette est un choix volontaire (PR Dependabot ou montée de version manuelle).
+- Le site possède seul le déploiement : pas de token entre dépôts, pas de déclenchement croisé.
+- Une autre personne qui veut le même site crée son propre dépôt de site à partir de `exampleSite/` et pointe le sous-module vers le squelette.
+
+### Flux de publication
+1. L'administrateur modifie le contenu dans Pages CMS.
+2. Pages CMS crée un commit sur la branche `main` du dépôt `site`.
+3. Le workflow GitHub Actions construit le site avec Hugo et le déploie sur GitHub Pages.
+4. Le site est à jour en 1 à 2 minutes.
+
+### Organisation du dépôt de site
+```
+site/
+├── .github/workflows/deploy.yml   # build Hugo + htmltest + déploiement Pages
+├── .pages.yml                     # configuration de l'espace administrateur
+├── hugo.yaml                      # configuration Hugo (langue, URL, thème)
+├── data/
+│   ├── site.yaml                  # identité du site, réseaux, clés publiques des services
+│   ├── theme.yaml                 # couleurs et polices du site
+│   └── home.yaml                  # configuration de la page d'accueil
+├── content/
+│   ├── blog/_index.md             # configuration du module Blog
+│   ├── blog/*.md                  # articles
+│   ├── prestations/_index.md      # configuration du module Prestations
+│   └── prestations/*.md           # prestations
+├── assets/images/                 # toutes les images envoyées depuis le CMS
+└── themes/blog-theme/             # sous-module : le squelette
+```
+
+### Images
+- Toutes les images envoyées par le CMS vont dans `assets/images/`. Le contenu les référence en `/images/<fichier>`.
+- Hugo génère pour chaque image plusieurs tailles en WebP (`srcset`) au build. Les images insérées dans le corps d'un article passent par un *render hook* d'image pour bénéficier du même traitement.
+- **Règle d'usage** : on n'envoie que des exports web (environ 2500 px sur le grand côté, moins de 1 Mo). Jamais les originaux.
+- Formats acceptés : png, jpeg, webp, avif.
+- Limites GitHub : dépôt recommandé sous 1 Go, site publié limité à 1 Go. Au-delà, les images migreront vers un stockage objet (bucket Scaleway) sans changer le reste de l'architecture.
+
+### Secrets
+Il n'y a **aucun secret** dans ce projet :
+- les clés de Web3Forms et GoatCounter sont publiques par conception (elles figurent dans le HTML) ;
+- l'accès à l'espace administrateur passe par Pages CMS et GitHub ;
+- le déploiement utilise le `GITHUB_TOKEN` fourni automatiquement par GitHub Actions.
+
+Si un service futur exige une clé privée, elle va dans les *secrets* GitHub Actions, jamais dans un fichier commité.
+
+## Dénomination produit
+- **squelette** : le dépôt `blog-theme`, réutilisable par d'autres.
+- **site** : le dépôt `site`, qui contient le contenu d'une personne et déploie son espace vitrine.
+- **espace vitrine** : le site public, accessible sans authentification.
+- **espace administrateur** : l'interface Pages CMS branchée sur le dépôt de site.
+- **administrateur** : une personne ayant accès à l'espace administrateur (moi, ma compagne).
+- **clients** : visiteurs de l'espace vitrine.
+- **module** : une fonctionnalité qui ajoute un ensemble de pages à l'espace vitrine et qu'on peut activer ou désactiver. Chaque module est indépendant : l'activer ou le désactiver n'a aucun effet de bord sur un autre module.
+
+## Espace administrateur
+### Fonctionnement de Pages CMS
+- Pages CMS est une application web (hébergée gratuitement sur app.pagescms.org, open source, auto-hébergeable) qui lit et écrit les fichiers d'un dépôt GitHub via l'API GitHub.
+- Le fichier `.pages.yml` à la racine du dépôt de site décrit ce qui est éditable :
+  - `media` : le dossier des images (`assets/images`) et le chemin écrit dans le contenu (`/images`) ;
+  - `content` : des **collections** (un dossier de fichiers, ex. les articles) et des **fichiers** uniques (ex. `data/theme.yaml`), avec pour chacun la liste des champs et leur type (texte, texte riche, image, date, booléen, nombre, liste déroulante, liste d'objets…).
+- Pages CMS génère les formulaires à partir de cette description. Chaque enregistrement est un commit.
+- Le squelette fournit un `.pages.yml` de référence dans `exampleSite/`, aligné sur les champs attendus par ses gabarits.
+
+### Accès
+- Je me connecte avec mon compte GitHub.
+- Ma compagne est invitée comme collaboratrice (par email via Pages CMS, ou avec un compte GitHub ayant accès au dépôt). Le mode retenu est tranché à la brique 2.
+
+### Ce qui remplace l'ancien dashboard
+- La liste des modules et leur configuration : une entrée « Modules » dans le CMS.
+- Le design : une entrée « Apparence » (`data/theme.yaml`).
+- Le suivi des visites : le tableau de bord GoatCounter (lien depuis le README du site).
+
+## Modules
+### Configuration commune
+Chaque module a un fichier `content/<module>/_index.md` dont l'en-tête porte sa configuration :
+```yaml
+title: Blog              # nom affiché dans la navbar
+active: true             # module activé ou non
+font: lora               # optionnel, sinon police du site
+background_color: "#ffffff"
+text_color: "#333333"
+```
+- Couleurs au format `#rrggbb` (sélecteur de couleur du CMS).
+- Polices disponibles (hébergées par le squelette) : Inter, Montserrat, Lora, Merriweather, Playfair Display, Source Code Pro.
+- **Module désactivé** : aucune page n'est générée (les URL répondent par la page 404 de GitHub Pages), son lien disparaît de la navbar et de la page d'accueil. Son contenu reste éditable dans le CMS pour préparer une ouverture.
+- Mécanisme pressenti : options de build de Hugo (`build.render: never`, `build.list: never`) pilotées par le champ « Actif ». À valider pendant la brique 3.
+
+### Statut du contenu
+- Chaque article ou prestation a un champ `draft` (« Brouillon ») : Hugo n'inclut pas les brouillons au build.
+- Le slug vient du nom de fichier, fixé par le CMS à la création à partir du titre. Il ne change plus ensuite, pour ne pas casser les liens partagés.
+- Le statut « archivé » de la version Rails est abandonné : on repasse un contenu en brouillon pour le retirer.
+
+### Blog
+Module de base, activé par défaut. Section Hugo `blog`.
+
+#### Champs d'un article
+```yaml
+title: "Trois semaines en Islande"   # obligatoire
+date: 2026-12-09                     # date de publication
+draft: false
+keywords: [islande, paysage]         # SEO + filtre
+cover: /images/islande-01.jpg        # optionnel, sinon première image du contenu
+# corps : texte riche, images uniquement (pas de PDF ni de document)
+```
+
+#### Espace vitrine
+- **Index** (`/blog/`) : cards en colonnes, 9 articles par page (pagination Hugo). Chaque card a la photo de couverture en fond et le titre dans un bandeau en glassmorphism. Toute la card est un lien.
+- **Filtre** : un champ filtre par titre et par mots-clés, insensible à la casse et aux accents. Il s'appuie sur un index JSON généré par Hugo (`/blog/index.json`) et remplace la grille par les résultats, en JavaScript.
+- **Show** (`/blog/<slug>/`) : titre centré, texte justifié, images centrées.
+- Balises SEO : `description`, `keywords`, Open Graph (image de couverture).
+
+#### Espace administrateur
+- Collection « Blog » : liste des articles (titre, date, brouillon), création, modification, suppression.
+- Formulaire : titre, date, brouillon, mots-clés (liste), couverture, contenu en texte riche.
+
+### Prestations
+Présente les prestations photographiques, avec tarifs et photos d'exemple. Désactivé par défaut. Section Hugo `prestations`.
+
+#### Champs d'une prestation
+```yaml
+title: "Portraits"
+draft: false
+photos:                  # 10 maximum, dans l'ordre de saisie
+  - image: /images/portrait-01.jpg
+    alt: "Portrait en lumière naturelle"
+prices:                  # affichés du moins cher au plus cher
+  - name: "Séance courte"
+    amount: 120          # en euros, >= 0
+    description: "30 minutes, 10 photos retouchées"
+# corps : description en texte riche
+```
+
+#### Espace vitrine
+- **Navbar** : le lien « Prestations » n'apparaît que si le module est actif et qu'au moins une prestation est publiée. Une seule prestation : lien direct. Plusieurs : menu déroulant des titres, par ordre alphabétique.
+- **Pas d'index** : `/prestations/` redirige vers la première prestation publiée (ordre alphabétique).
+- **Show** (`/prestations/<slug>/`) : titre, carrousel des photos, description, tarifs du moins cher au plus cher, au format français (« 120 € », « 250,50 € »). Dans le carrousel, chaque photo (paysage ou portrait) est centrée dans un cadre de hauteur fixe, sans recadrage. Sur mobile, le cadre s'adapte pour éviter les grandes bandes vides autour des photos paysage.
+
+#### Espace administrateur
+- Collection « Prestations » : liste, création, modification, suppression.
+- Formulaire : titre, brouillon, photos (image + texte alternatif), description, tarifs (nom, montant, description).
+
+### Galeries
+À définir.
+
+### Boutique (vente de tirages)
+À définir. Piste : un lien de paiement Stripe par tirage, stocké avec la photo dans le CMS. Pas de panier ni de serveur.
+
+## Configuration UI/UX
+Le site est configurable presque entièrement depuis l'entrée « Apparence » du CMS (`data/theme.yaml`) :
+- la police du site et celle des titres ;
+- 6 couleurs : 3 couleurs de thème (primary, secondary, tertiary), 1 de succès, 1 d'alerte, 1 pour attirer l'attention (warning).
+
+Le squelette injecte ces valeurs en variables CSS dans le `<head>` de chaque page. Les composants n'utilisent que ces variables.
+
+### Les couleurs de base
+Primary :
+
+Secondary :
+
+Tertiary :
+
+Success :
+
+Alert :
+
+Warning :
+
+## Feuille de route
+### Première brique
+Initialisation des deux dépôts et déploiement d'un premier espace vitrine.
+
+**Résultat attendu** :
+- Dépôt `blog-theme` : squelette Hugo avec un layout de base (`<head>`, navbar construite à partir des modules actifs, footer), les polices, les variables CSS issues de `data/theme.yaml`, une page 404, et un `exampleSite/` qui se construit.
+- Dépôt `site` : site Hugo qui intègre le squelette en sous-module figé sur un tag, avec une page d'accueil provisoire.
+- Workflow GitHub Actions du site : build Hugo strict, htmltest, déploiement sur GitHub Pages. La version de Hugo est figée dans le workflow.
+- Workflow GitHub Actions du squelette : build strict de `exampleSite/` sur chaque PR.
+- Dependabot configuré (GitHub Actions, sous-module).
+- Site servi sur `https://alexiscro.github.io/site/` : toutes les URL passent par `relURL`/`absURL` pour fonctionner sous ce sous-chemin comme sur un futur domaine.
+- Le nom de domaine est branché plus tard (pas encore acheté) : procédure documentée dans le README du site.
+- `sitemap.xml` et `robots.txt` générés.
+- GoatCounter intégré, code de site lu depuis `data/site.yaml`.
+- README de chaque dépôt : lancer en local (`brew install hugo`, `hugo server`), publier, mettre à jour le squelette.
+
+
+### Seconde brique
+Espace administrateur avec Pages CMS.
+
+**Résultat attendu** :
+- `.pages.yml` dans le site : médias (`assets/images`, formats png/jpeg/webp/avif), entrées « Réglages du site » (`data/site.yaml`) et « Apparence » (`data/theme.yaml`).
+- Une modification dans le CMS déclenche le déploiement, visible sur le site en moins de 2 minutes.
+- Accès de ma compagne mis en place et testé.
+- `.pages.yml` de référence copié dans `exampleSite/` du squelette.
+- Vérifier le format produit par le champ texte riche (Markdown ou HTML) et configurer Hugo en conséquence.
+
+### Troisième brique
+Module Blog, selon la description de la section Modules.
+
+**Résultat attendu** :
+- Mécanisme commun d'activation et de configuration des modules (`_index.md`), réutilisable par les modules suivants.
+- Entrée « Modules » ou configuration du Blog dans le CMS.
+- Collection « Blog » dans le CMS.
+- Index paginé, filtre JavaScript, show, render hook d'images, balises SEO.
+
+### Quatrième brique
+Module Prestations, selon la description de la section Modules.
+
+**Résultat attendu** :
+- Collection « Prestations » dans le CMS (photos et tarifs en listes d'objets).
+- Navbar (lien simple ou menu déroulant), redirection de `/prestations/`, show avec carrousel et tarifs.
+- Carrousel et menu déroulant en JavaScript vanilla, accessibles au clavier (flèches, Échap).
+
+### Cinquième brique
+Page d'accueil de l'espace vitrine, configurable depuis le CMS (`data/home.yaml`).
+
+**Résultat attendu** (à préciser au lancement de la brique) :
+- En-tête avec une photo plein écran, un titre et un sous-titre, qui se fond progressivement dans la couleur de fond configurée.
+- Sections mettant en avant les modules actifs (derniers articles, prestations).
+
+### Sixième brique
+Formulaire de contact.
+
+**Résultat attendu** :
+- Page ou section contact avec formulaire (nom, email, message) envoyé à Web3Forms. Clé d'accès lue depuis `data/site.yaml`.
+- Anti-spam : champ piège (honeypot) et captcha proposé par le service.
+- Messages de succès et d'erreur aux couleurs du thème, sans recharger la page.
+
+### Septième brique
+Module Galeries. À définir.
+
+### Huitième brique
+Vente de tirages. À définir.
+
+## Points ouverts
+- Nom de domaine.
+- Mode d'accès de ma compagne à Pages CMS (invitation par email ou compte GitHub).
+- Volume de photos attendu à terme (seuil de migration vers un stockage objet).
+- Les couleurs de base.
+- Le skill `/brique` est écrit pour la stack Rails : à adapter avant la première brique (stack, linters, vérifications, CI locale).
