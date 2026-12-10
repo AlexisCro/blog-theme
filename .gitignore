@@ -12,3 +12,6 @@ resources/_gen/
 .env
 .env.*
 .claude/settings.local.json
+
+# Cache et journal de htmltest
+tmp/

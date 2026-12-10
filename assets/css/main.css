@@ -1,0 +1,171 @@
+/*
+  Feuille de style du squelette.
+  Couleurs et polices : variables --color-* et --font-* injectées dans le <head>
+  depuis data/theme.yaml (voir layouts/_partials/head/theme-vars.html).
+*/
+
+/* ---------- Polices hébergées (OFL, voir static/fonts/licenses/) ---------- */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("../fonts/inter-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: italic; font-weight: 100 900; font-display: swap; src: url("../fonts/inter-italic.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("../fonts/montserrat-normal.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-style: italic; font-weight: 100 900; font-display: swap; src: url("../fonts/montserrat-italic.woff2") format("woff2"); }
+@font-face { font-family: "Lora"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("../fonts/lora-normal.woff2") format("woff2"); }
+@font-face { font-family: "Lora"; font-style: italic; font-weight: 400 700; font-display: swap; src: url("../fonts/lora-italic.woff2") format("woff2"); }
+@font-face { font-family: "Merriweather"; font-style: normal; font-weight: 300 900; font-display: swap; src: url("../fonts/merriweather-normal.woff2") format("woff2"); }
+@font-face { font-family: "Merriweather"; font-style: italic; font-weight: 300 900; font-display: swap; src: url("../fonts/merriweather-italic.woff2") format("woff2"); }
+@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("../fonts/playfair-display-normal.woff2") format("woff2"); }
+@font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 400 900; font-display: swap; src: url("../fonts/playfair-display-italic.woff2") format("woff2"); }
+@font-face { font-family: "Source Code Pro"; font-style: normal; font-weight: 200 900; font-display: swap; src: url("../fonts/source-code-pro-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Code Pro"; font-style: italic; font-weight: 200 900; font-display: swap; src: url("../fonts/source-code-pro-italic.woff2") format("woff2"); }
+
+/* ---------- Valeurs de repli (si le <style> du thème est absent) ---------- */
+:root {
+  --color-background: #faf8f5;
+  --color-text: #2b2b2b;
+  --color-primary: #1f3a4d;
+  --color-secondary: #8c6e54;
+  --color-tertiary: #d9cfc1;
+  --color-success: #2e7d4f;
+  --color-alert: #b3261e;
+  --color-warning: #9a6416;
+  --font-body: system-ui, sans-serif;
+  --font-headings: Georgia, serif;
+
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+  --container: 72rem;
+  --radius: 0.5rem;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-headings);
+  line-height: 1.2;
+  margin: 0 0 var(--space-2);
+}
+
+h1 { font-size: clamp(2rem, 1.5rem + 2.5vw, 3.25rem); }
+h2 { font-size: clamp(1.5rem, 1.25rem + 1.25vw, 2.25rem); }
+
+p { margin: 0 0 var(--space-2); }
+
+a { color: var(--color-primary); text-underline-offset: 0.2em; }
+a:hover { color: var(--color-secondary); }
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+img { max-width: 100%; height: auto; display: block; }
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--space-2);
+}
+
+.lead { font-size: 1.25rem; color: color-mix(in srgb, var(--color-text) 80%, var(--color-background)); }
+
+.button {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-primary);
+  color: var(--color-background);
+  text-decoration: none;
+  font-weight: 600;
+}
+.button:hover { background: var(--color-secondary); color: var(--color-background); }
+
+/* ---------- Lien d'évitement ---------- */
+.skip-link {
+  position: absolute;
+  left: var(--space-2);
+  top: -3rem;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-primary);
+  color: var(--color-background);
+  border-radius: var(--radius);
+  z-index: 10;
+}
+.skip-link:focus { top: var(--space-2); }
+
+/* ---------- En-tête et navbar ---------- */
+.site-header {
+  border-bottom: 1px solid var(--color-tertiary);
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding-block: var(--space-2);
+}
+
+.site-nav__brand {
+  font-family: var(--font-headings);
+  font-size: 1.5rem;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.site-nav__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-nav__links a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+.site-nav__links a:hover,
+.site-nav__links a[aria-current] {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+/* ---------- Contenu ---------- */
+.site-main {
+  flex: 1;
+  padding-block: var(--space-4);
+}
+
+.not-found { text-align: center; padding-block: var(--space-5); }
+
+/* ---------- Pied de page ---------- */
+.site-footer {
+  border-top: 1px solid var(--color-tertiary);
+  padding-block: var(--space-3);
+  font-size: 0.9rem;
+  color: color-mix(in srgb, var(--color-text) 75%, var(--color-background));
+}
+.site-footer p { margin: 0; }

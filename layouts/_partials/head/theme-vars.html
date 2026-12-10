@@ -1,0 +1,39 @@
+{{/*
+  Variables CSS du thème, lues depuis data/theme.yaml (éditable dans le CMS).
+  Chaque valeur est validée : une couleur invalide ou une police inconnue retombe sur la valeur par défaut.
+  Les valeurs étant validées, le CSS produit peut être marqué sûr (safeCSS).
+*/}}
+{{- $theme := hugo.Data.theme | default dict -}}
+{{- $colorsIn := $theme.colors | default dict -}}
+{{- $fontsIn := $theme.fonts | default dict -}}
+
+{{- $defaultColors := dict
+  "background" "#faf8f5"
+  "text"       "#2b2b2b"
+  "primary"    "#1f3a4d"
+  "secondary"  "#8c6e54"
+  "tertiary"   "#d9cfc1"
+  "success"    "#2e7d4f"
+  "alert"      "#b3261e"
+  "warning"    "#9a6416"
+-}}
+{{- $defaultFonts := dict "body" "inter" "headings" "playfair-display" -}}
+{{- $families := partial "fonts/families.html" . -}}
+
+{{- $css := ":root{" -}}
+{{- range $key, $default := $defaultColors -}}
+  {{- $value := index $colorsIn $key | default "" | string -}}
+  {{- if not (findRE `^#[0-9a-fA-F]{6}$` $value) -}}
+    {{- $value = $default -}}
+  {{- end -}}
+  {{- $css = printf "%s--color-%s:%s;" $css $key $value -}}
+{{- end -}}
+{{- range $key, $default := $defaultFonts -}}
+  {{- $font := index $fontsIn $key | default "" | string -}}
+  {{- if not (isset $families $font) -}}
+    {{- $font = $default -}}
+  {{- end -}}
+  {{- $css = printf "%s--font-%s:%s;" $css $key (index $families $font) -}}
+{{- end -}}
+{{- $css = printf "%s}" $css -}}
+<style>{{ $css | safeCSS }}</style>

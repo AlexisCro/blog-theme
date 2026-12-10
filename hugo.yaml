@@ -1,0 +1,5 @@
+# Configuration propre au squelette, fusionnée avec celle du site qui l'utilise.
+module:
+  hugoVersion:
+    extended: false
+    min: "0.146.0" # nouveau système de gabarits (layouts/_partials…)
