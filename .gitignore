@@ -1,6 +1,6 @@
 # Sorties de build Hugo
 public/
-resources/_gen/
+**/resources/_gen/
 .hugo_build.lock
 
 # Système et éditeurs
