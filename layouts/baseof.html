@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="{{ site.Language.Locale | default "fr" }}">
   <head>
+    {{- /* Bloc optionnel d'un gabarit (ex. redirection) : exécuté avant head.html, qui lit .Store. */}}
+    {{- block "head" . }}{{ end }}
     {{- partial "head.html" . }}
   </head>
   <body>
