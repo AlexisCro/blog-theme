@@ -1,0 +1,13 @@
+{{/*
+  Modules à afficher (navbar, page d'accueil) : sections de premier niveau
+  - actives : leur _index.md ne porte pas `cascade.build.render: never` (sinon elles n'ont pas d'URL) ;
+  - non vides : au moins une page publiée (les brouillons ne sont pas construits).
+  Triées par `weight` puis par titre.
+*/}}
+{{- $modules := slice -}}
+{{- range site.Sections.ByWeight -}}
+  {{- if and .RelPermalink .RegularPages -}}
+    {{- $modules = $modules | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- return $modules -}}

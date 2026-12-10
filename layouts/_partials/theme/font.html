@@ -1,0 +1,4 @@
+{{/* Retourne la pile CSS de la police si la clé est connue (voir fonts/families.html), sinon une chaîne vide. */}}
+{{- $key := . | default "" | string | strings.TrimSpace -}}
+{{- $families := partial "fonts/families.html" . -}}
+{{- return (index $families $key | default "") -}}

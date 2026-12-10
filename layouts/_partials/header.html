@@ -1,14 +1,11 @@
-{{/*
-  Navbar : le nom du site puis un lien par module actif.
-  Un module est une section dont le _index.md porte `active: true` ; ordre par `weight`.
-*/}}
+{{/* Navbar : le nom du site puis un lien par module visible (voir modules/visible.html). */}}
 {{- $current := . -}}
 <header class="site-header">
   <nav class="site-nav container" aria-label="{{ i18n "nav_main" }}">
     <a class="site-nav__brand" href="{{ site.Home.RelPermalink }}">{{ partial "site/title.html" . }}</a>
-    {{- with where site.Sections "Params.active" true }}
+    {{- with partial "modules/visible.html" . }}
     <ul class="site-nav__links">
-      {{- range .ByWeight }}
+      {{- range . }}
       <li><a href="{{ .RelPermalink }}"{{ if eq $current . }} aria-current="page"{{ else if $current.IsDescendant . }} aria-current="true"{{ end }}>{{ .LinkTitle }}</a></li>
       {{- end }}
     </ul>
