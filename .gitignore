@@ -15,3 +15,6 @@ public/
 
 # Cache et journal de htmltest
 tmp/
+
+# Généré par js.Build de Hugo (aide pour les éditeurs)
+jsconfig.json
