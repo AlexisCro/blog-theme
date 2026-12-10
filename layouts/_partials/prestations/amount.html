@@ -1,0 +1,4 @@
+{{/* Montant en euros au format de la langue du site : « 120 € », « 250,50 € ». */}}
+{{- $amount := float . -}}
+{{- $precision := cond (eq $amount (math.Floor $amount)) 0 2 -}}
+{{- return (lang.FormatCurrency $precision "EUR" $amount) -}}

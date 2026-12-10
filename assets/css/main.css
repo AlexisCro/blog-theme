@@ -169,3 +169,155 @@ img { max-width: 100%; height: auto; display: block; }
   color: color-mix(in srgb, var(--color-text) 75%, var(--color-background));
 }
 .site-footer p { margin: 0; }
+
+/* ---------- Titres de page et contenu riche ---------- */
+.page-title { text-align: center; margin-bottom: var(--space-4); }
+
+.prose { max-width: 46rem; margin-inline: auto; text-align: justify; hyphens: auto; }
+.prose h2, .prose h3 { text-align: center; margin-top: var(--space-4); }
+.prose--intro { margin-bottom: var(--space-4); }
+
+.content-image { display: block; margin: var(--space-3) auto; }
+.content-image__img { margin-inline: auto; border-radius: var(--radius); }
+
+/* ---------- Cards (index des modules) ---------- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.card {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-tertiary);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.card__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+.card:hover .card__image,
+.card:focus-visible .card__image { transform: scale(1.03); }
+
+.card__band {
+  position: absolute;
+  inset: auto var(--space-2) var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: var(--space-2);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--color-background) 60%, transparent);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid color-mix(in srgb, var(--color-background) 40%, transparent);
+  text-align: center;
+}
+
+.card__title { font-family: var(--font-headings); font-size: 1.35rem; line-height: 1.2; }
+.card__meta { font-size: 0.95rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card__image { transition: none; }
+}
+
+/* ---------- Carrousel ---------- */
+.carousel { margin-bottom: var(--space-4); }
+
+.carousel__track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-radius: var(--radius);
+}
+.carousel__track::-webkit-scrollbar { display: none; }
+
+.carousel__slide {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  margin: 0;
+  /* Cadre de hauteur commune : la photo y est centrée entière, sans recadrage. */
+  height: clamp(20rem, 70vh, 40rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--color-tertiary) 35%, var(--color-background));
+}
+
+.carousel__image {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* Mobile : cadre carré, compromis entre portrait et paysage pour limiter les bandes vides. */
+@media (max-width: 40rem) {
+  .carousel__slide { height: auto; aspect-ratio: 1; }
+}
+
+.carousel__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+.carousel__controls[hidden] { display: none; }
+
+.carousel__button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--color-tertiary);
+  border-radius: 50%;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.carousel__button:hover:not(:disabled) { border-color: var(--color-primary); color: var(--color-primary); }
+.carousel__button:disabled { opacity: 0.4; cursor: default; }
+
+.carousel__counter { min-width: 4rem; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* ---------- Tarifs ---------- */
+.prices { max-width: 46rem; margin: var(--space-4) auto 0; }
+.prices h2 { text-align: center; }
+
+.prices__list { list-style: none; margin: 0; padding: 0; }
+
+.prices__item {
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--color-tertiary);
+}
+.prices__item:first-child { border-top: 1px solid var(--color-tertiary); }
+
+.prices__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+}
+
+.prices__name { font-weight: 600; }
+.prices__amount { font-family: var(--font-headings); font-size: 1.25rem; color: var(--color-primary); white-space: nowrap; }
+.prices__description { margin: var(--space-1) 0 0; white-space: pre-line; }
+
+.contact-cta { text-align: center; margin-top: var(--space-4); }

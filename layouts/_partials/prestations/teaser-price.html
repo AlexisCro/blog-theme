@@ -1,0 +1,17 @@
+{{/*
+  Prix d'appel d'une card : « 120 € » s'il n'y a qu'un tarif fixe,
+  « À partir de 120 € » sinon, « Sur devis » si aucun tarif n'a de montant. Vide sans tarif.
+*/}}
+{{- $label := "" -}}
+{{- with . -}}
+  {{- $prices := partial "prestations/sorted-prices.html" . -}}
+  {{- $priced := where $prices "kind" "ne" "quote" -}}
+  {{- if not $priced -}}
+    {{- $label = i18n "price_quote" -}}
+  {{- else if and (eq (len $prices) 1) (eq (index $priced 0).kind "fixed") -}}
+    {{- $label = partial "prestations/amount.html" (index $priced 0).amount -}}
+  {{- else -}}
+    {{- $label = i18n "price_from" (dict "Price" (partial "prestations/amount.html" (index $priced 0).amount)) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $label -}}

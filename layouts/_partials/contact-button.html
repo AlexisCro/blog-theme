@@ -1,0 +1,10 @@
+{{/*
+  Bouton « Me contacter » : email prérempli vers l'adresse de data/site.yaml (clé `email`).
+  Absent si aucune adresse valide n'est renseignée. Paramètre : subject (objet du mail).
+*/}}
+{{- $data := hugo.Data.site | default dict -}}
+{{- $email := $data.email | default "" | string | strings.TrimSpace -}}
+{{- if findRE `^[^@\s]+@[^@\s]+\.[^@\s]+$` $email -}}
+  {{- $subject := replace (urlquery (.subject | default "")) "+" "%20" -}}
+  <p class="contact-cta"><a class="button" href="mailto:{{ $email }}?subject={{ $subject | safeURL }}">{{ i18n "contact_cta" }}</a></p>
+{{- end -}}

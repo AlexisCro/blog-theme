@@ -1,0 +1,17 @@
+{{/* Liste des tarifs d'une prestation, du moins cher au plus cher, « sur devis » en dernier. */}}
+<section class="prices" aria-labelledby="tarifs">
+  <h2 id="tarifs">{{ i18n "prices_title" }}</h2>
+  <ul class="prices__list" role="list">
+    {{- range partial "prestations/sorted-prices.html" . }}
+    <li class="prices__item">
+      <div class="prices__head">
+        <span class="prices__name">{{ .name }}</span>
+        <span class="prices__amount">{{ partial "prestations/price-label.html" . }}</span>
+      </div>
+      {{- with .description }}
+      <p class="prices__description">{{ . }}</p>
+      {{- end }}
+    </li>
+    {{- end }}
+  </ul>
+</section>

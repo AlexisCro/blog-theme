@@ -1,0 +1,31 @@
+{{/*
+  Index des prestations : grille de cards, par ordre alphabétique.
+  Avec une seule prestation publiée, la page redirige vers elle.
+*/}}
+{{ define "head" }}
+  {{- if eq (len .RegularPages) 1 }}
+    {{- $target := index .RegularPages 0 }}
+    {{- .Store.Set "redirect" $target }}
+    <meta http-equiv="refresh" content="0; url={{ $target.RelPermalink }}">
+  {{- end }}
+{{ end }}
+
+{{ define "main" }}
+  <div class="container">
+    {{- with .Store.Get "redirect" }}
+      <p><a href="{{ .RelPermalink }}">{{ i18n "redirect_text" (dict "Title" .Title) }}</a></p>
+    {{- else }}
+      <h1 class="page-title">{{ .Title }}</h1>
+      {{ with .Content }}<div class="prose prose--intro">{{ . }}</div>{{ end }}
+      {{- with .RegularPages.ByTitle }}
+        <ul class="cards" role="list">
+          {{- range . }}
+          <li>{{ partial "prestations/card.html" . }}</li>
+          {{- end }}
+        </ul>
+      {{- else }}
+        <p>{{ i18n "prestations_empty" }}</p>
+      {{- end }}
+    {{- end }}
+  </div>
+{{ end }}

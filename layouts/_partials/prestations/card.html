@@ -1,0 +1,13 @@
+{{/* Card d'une prestation : première photo en fond, titre et prix d'appel dans un bandeau. Toute la card est un lien. */}}
+<a class="card" href="{{ .RelPermalink }}">
+  {{- with .Params.photos }}
+    {{- $photo := index . 0 }}
+    {{ partial "image.html" (dict "src" $photo.image "alt" "" "crop" "4x5" "class" "card__image" "sizes" "(min-width: 72rem) 23rem, (min-width: 40rem) 50vw, 100vw") }}
+  {{- end }}
+  <span class="card__band">
+    <span class="card__title">{{ .Title }}</span>
+    {{- with partial "prestations/teaser-price.html" .Params.prices }}
+    <span class="card__meta">{{ . }}</span>
+    {{- end }}
+  </span>
+</a>

@@ -1,0 +1,17 @@
+{{/*
+  Tarifs normalisés et triés : prix fixes et « à partir de » par montant croissant, puis « sur devis ».
+  Un tarif sans montant valide est traité comme « sur devis » (pas d'échec de build sur une saisie incomplète).
+  Retourne une liste de dict : name, description, kind (fixed | from | quote), amount (float).
+*/}}
+{{- $priced := slice -}}
+{{- $quotes := slice -}}
+{{- range . -}}
+  {{- $kind := .kind | default "fixed" -}}
+  {{- $hasAmount := and (ne .amount nil) (ne (printf "%v" .amount) "") -}}
+  {{- if or (eq $kind "quote") (not $hasAmount) (lt (float (.amount | default 0)) 0) -}}
+    {{- $quotes = $quotes | append (dict "name" .name "description" .description "kind" "quote" "amount" 0.0) -}}
+  {{- else -}}
+    {{- $priced = $priced | append (dict "name" .name "description" .description "kind" (cond (eq $kind "from") "from" "fixed") "amount" (float .amount)) -}}
+  {{- end -}}
+{{- end -}}
+{{- return (append $quotes (sort $priced "amount" "asc")) -}}

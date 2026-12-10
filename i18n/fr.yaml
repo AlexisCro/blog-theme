@@ -4,3 +4,22 @@ not_found_title: Page introuvable
 not_found_text: La page que vous cherchez n'existe pas ou a été déplacée.
 back_home: Retour à l'accueil
 footer_copyright: "© {{ .Year }} {{ .Title }}"
+redirect_text: "Redirection vers {{ .Title }}…"
+
+# Prestations
+prestations_empty: Aucune prestation pour le moment.
+prices_title: Tarifs
+price_from: "À partir de {{ .Price }}"
+price_quote: Sur devis
+
+# Contact
+contact_cta: Me contacter
+contact_subject: "Prestation : {{ .Title }}"
+
+# Carrousel
+carousel_role: carrousel
+carousel_slide_role: diapositive
+carousel_label: "Photos : {{ .Title }}"
+carousel_slide_label: "{{ .Index }} sur {{ .Total }}"
+carousel_prev: Photo précédente
+carousel_next: Photo suivante
