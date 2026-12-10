@@ -1,0 +1,243 @@
+# Espace administrateur (Pages CMS) — documentation : https://pagescms.org/docs/
+# Fichier de référence du squelette : à copier à la racine du dépôt de site.
+# Attention : à l'enregistrement, Pages CMS n'écrit que les clés décrites ici.
+# Toute clé ajoutée à la main dans un fichier géré par le CMS doit donc être déclarée ci-dessous.
+
+media:
+  input: assets/images
+  output: /images
+  extensions: [jpg, jpeg, png, webp, avif]
+  rename: safe
+  maxsize: 3MB
+
+content:
+  # ---------- Réglages généraux ----------
+  - name: reglages
+    label: Réglages du site
+    type: file
+    path: data/site.yaml
+    fields:
+      - name: title
+        label: Titre du site
+        type: string
+        required: true
+      - name: description
+        label: Description
+        description: Phrase de présentation, reprise par les moteurs de recherche et les réseaux sociaux.
+        type: text
+        options:
+          maxlength: 300
+      - name: email
+        label: Email de contact
+        description: Adresse du bouton « Me contacter ». Elle est visible publiquement sur le site. Laisser vide pour masquer le bouton.
+        type: string
+        pattern:
+          regex: '^$|^[^@\s]+@[^@\s]+\.[^@\s]+$'
+          message: Adresse email invalide.
+      - name: goatcounter
+        label: Code GoatCounter
+        description: Code du site sur GoatCounter (ex. « monsite » pour monsite.goatcounter.com). Laisser vide pour désactiver la mesure d'audience.
+        type: string
+        pattern:
+          regex: '^[a-z0-9-]*$'
+          message: Lettres minuscules, chiffres et tirets uniquement.
+
+  - name: apparence
+    label: Apparence
+    type: file
+    path: data/theme.yaml
+    fields:
+      - name: colors
+        label: Couleurs
+        description: Format #rrggbb, par exemple #1f3a4d.
+        type: object
+        fields:
+          - { name: background, label: Fond du site, type: string, required: true, pattern: { regex: '^#[0-9a-fA-F]{6}$', message: "Format #rrggbb attendu." } }
+          - { name: text, label: Texte, type: string, required: true, pattern: { regex: '^#[0-9a-fA-F]{6}$', message: "Format #rrggbb attendu." } }
+          - { name: primary, label: Couleur principale (liens, boutons), type: string, required: true, pattern: { regex: '^#[0-9a-fA-F]{6}$', message: "Format #rrggbb attendu." } }
+          - { name: secondary, label: Couleur secondaire (survols, accents), type: string, required: true, pattern: { regex: '^#[0-9a-fA-F]{6}$', message: "Format #rrggbb attendu." } }
+          - { name: tertiary, label: Couleur tertiaire (bordures, surfaces), type: string, required: true, pattern: { regex: '^#[0-9a-fA-F]{6}$', message: "Format #rrggbb attendu." } }
+          - { name: success, label: Succès, type: string, required: true, pattern: { regex: '^#[0-9a-fA-F]{6}$', message: "Format #rrggbb attendu." } }
+          - { name: alert, label: Erreur, type: string, required: true, pattern: { regex: '^#[0-9a-fA-F]{6}$', message: "Format #rrggbb attendu." } }
+          - { name: warning, label: Attention, type: string, required: true, pattern: { regex: '^#[0-9a-fA-F]{6}$', message: "Format #rrggbb attendu." } }
+      - name: fonts
+        label: Polices
+        type: object
+        fields:
+          - name: body
+            label: Texte
+            type: select
+            required: true
+            options:
+              values:
+                - { value: inter, label: Inter }
+                - { value: montserrat, label: Montserrat }
+                - { value: lora, label: Lora }
+                - { value: merriweather, label: Merriweather }
+                - { value: playfair-display, label: Playfair Display }
+                - { value: source-code-pro, label: Source Code Pro }
+          - name: headings
+            label: Titres
+            type: select
+            required: true
+            options:
+              values:
+                - { value: inter, label: Inter }
+                - { value: montserrat, label: Montserrat }
+                - { value: lora, label: Lora }
+                - { value: merriweather, label: Merriweather }
+                - { value: playfair-display, label: Playfair Display }
+                - { value: source-code-pro, label: Source Code Pro }
+
+  # ---------- Module Prestations ----------
+  - name: module-prestations
+    label: Prestations
+    type: group
+    items:
+      - name: prestations-reglages
+        label: Réglages du module
+        type: file
+        path: content/prestations/_index.md
+        fields:
+          - name: cascade
+            label: Publication
+            type: object
+            fields:
+              - name: build
+                label: false
+                type: object
+                fields:
+                  - name: render
+                    label: État du module
+                    description: Un module inactif n'apparaît nulle part sur le site ; son contenu reste modifiable ici.
+                    type: select
+                    required: true
+                    options:
+                      values:
+                        - { value: always, label: Actif }
+                        - { value: never, label: Inactif }
+          - name: title
+            label: Nom dans la navbar
+            type: string
+            required: true
+          - name: weight
+            label: Position dans la navbar
+            description: Les modules sont rangés du plus petit au plus grand nombre.
+            type: number
+            options:
+              min: 0
+          - name: font
+            label: Police du module
+            description: Laisser vide pour utiliser la police du site.
+            type: select
+            options:
+              values:
+                - { value: inter, label: Inter }
+                - { value: montserrat, label: Montserrat }
+                - { value: lora, label: Lora }
+                - { value: merriweather, label: Merriweather }
+                - { value: playfair-display, label: Playfair Display }
+                - { value: source-code-pro, label: Source Code Pro }
+          - name: background_color
+            label: Couleur de fond du module
+            description: Format #rrggbb. Laisser vide pour utiliser le fond du site.
+            type: string
+            pattern:
+              regex: '^$|^#[0-9a-fA-F]{6}$'
+              message: Format #rrggbb attendu.
+          - name: text_color
+            label: Couleur du texte du module
+            description: Format #rrggbb. Laisser vide pour utiliser la couleur de texte du site.
+            type: string
+            pattern:
+              regex: '^$|^#[0-9a-fA-F]{6}$'
+              message: Format #rrggbb attendu.
+          - name: body
+            label: Introduction
+            description: Texte affiché au-dessus de la liste des prestations.
+            type: rich-text
+
+      - name: prestations
+        label: Liste des prestations
+        type: collection
+        path: content/prestations
+        exclude: [_index.md]
+        filename: '{primary}.md'
+        view:
+          fields: [title, draft]
+          primary: title
+          sort: [title]
+          search: [title]
+          default:
+            sort: title
+            order: asc
+        fields:
+          - name: title
+            label: Titre
+            type: string
+            required: true
+          - name: draft
+            label: Brouillon
+            description: Une prestation en brouillon n'apparaît pas sur le site.
+            type: boolean
+            default: true
+          - name: description
+            label: Résumé
+            description: Une ou deux phrases, reprises par les moteurs de recherche et les réseaux sociaux.
+            type: text
+            options:
+              maxlength: 300
+          - name: photos
+            label: Photos
+            description: 10 photos maximum. La première sert de couverture. Exports web uniquement (environ 2500 px, moins de 1 Mo).
+            type: object
+            list:
+              max: 10
+              collapsible:
+                collapsed: true
+                summary: "{fields.alt}"
+            fields:
+              - name: image
+                label: Photo
+                type: image
+                required: true
+              - name: alt
+                label: Description de la photo
+                description: Pour les personnes malvoyantes et les moteurs de recherche, ex. « Portrait en lumière naturelle ».
+                type: string
+                required: true
+          - name: prices
+            label: Tarifs
+            description: Affichés du moins cher au plus cher, les tarifs « sur devis » en dernier.
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{fields.name}"
+            fields:
+              - name: name
+                label: Nom du tarif
+                type: string
+                required: true
+              - name: kind
+                label: Type
+                type: select
+                required: true
+                default: fixed
+                options:
+                  values:
+                    - { value: fixed, label: "Prix fixe (« 120 € »)" }
+                    - { value: from, label: "À partir de (« À partir de 120 € »)" }
+                    - { value: quote, label: "Sur devis (sans montant)" }
+              - name: amount
+                label: Montant en euros
+                description: Ignoré pour « Sur devis ». Un tarif sans montant est affiché « Sur devis ».
+                type: number
+                options:
+                  min: 0
+              - name: description
+                label: Ce que comprend le tarif
+                type: text
+          - name: body
+            label: Description
+            type: rich-text

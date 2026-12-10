@@ -1,5 +1,7 @@
 # Réglages du site (éditables dans Pages CMS à partir de la brique 2).
 title: Lumière & Voyages
 description: Photographies de voyage, carnets de route et prestations photo.
+# Adresse du bouton « Me contacter » (vide = bouton masqué). Elle est publique dans le HTML.
+email: contact@example.org
 # Code de site GoatCounter (ex. « monsite » pour monsite.goatcounter.com). Vide = mesure désactivée.
 goatcounter: ""

@@ -2,3 +2,4 @@
 DirectoryPath: exampleSite/public
 CheckExternal: false
 IgnoreDirectoryMissingTrailingSlash: true
+IgnoreAltEmpty: true # alt="" = image décorative (ex. cards) ; un alt absent reste une erreur
