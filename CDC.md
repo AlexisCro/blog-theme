@@ -232,6 +232,23 @@ Initialisation des deux dépôts et déploiement d'un premier espace vitrine.
 - GoatCounter intégré, code de site lu depuis `data/site.yaml`.
 - README de chaque dépôt : lancer en local (`brew install hugo`, `hugo server`), publier, mettre à jour le squelette.
 
+**Décisions prises** (brique réalisée, squelette `v0.1.0`) :
+- Dépôt du site : nouveau dépôt public `AlexisCro/site`. Le dépôt `my-blog` reste privé comme archive de la version Rails.
+- Hugo figé en **0.170.1** (édition extended en CI). Depuis Hugo 0.156 et 0.158 : `locale` remplace `languageCode`, `hugo.Data` remplace `site.Data`. Gabarits dans la nouvelle arborescence (`layouts/_partials/`…), Hugo 0.146 minimum.
+- Couleurs : 8 variables au lieu de 6, avec `background` (fond du site) et `text` (texte courant) en plus. Valeurs provisoires neutres : fond `#faf8f5`, texte `#2b2b2b`, primary `#1f3a4d`, secondary `#8c6e54`, tertiary `#d9cfc1`, success `#2e7d4f`, alert `#b3261e`, warning `#9a6416`. Polices par défaut : Inter (texte) et Playfair Display (titres).
+- Chaque valeur de `data/theme.yaml` est validée (`#rrggbb`, police connue) ; une valeur invalide retombe sur la valeur par défaut. Les valeurs par défaut vivent dans le partial `head/theme-vars.html`.
+- Polices : variables, sous-ensemble latin, normal et italique, issues de Fontsource, licences OFL dans `static/fonts/licenses/`.
+- Titre et description du site lus depuis `data/site.yaml`, avec repli sur `title` de `hugo.yaml`.
+- Navbar : une section est un module affiché si son `_index.md` porte `active: true`, triée par `weight`. Le lien du module courant porte `aria-current` (`page` sur la section, `true` sur ses pages). Un module inactif génère encore ses pages : la non-génération est l'objet de la brique 3.
+- Page 404 : titre traduit, `noindex`, pas d'URL canonique.
+- GoatCounter : script officiel (`gc.zgo.at`), chargé seulement en production et si le code respecte `^[a-z0-9-]+$`.
+- htmltest : le site publié vivant sous `/site/`, la CI construit une seconde fois avec `--baseURL /` dans `public-check/` pour la vérification. Liens externes non vérifiés.
+- Déploiement : build et htmltest sur chaque push et PR, déploiement seulement depuis `main` (`actions/upload-pages-artifact` + `actions/deploy-pages`).
+- Dependabot du site : suit la branche `main` du squelette, pas ses tags. Pour monter à un tag précis, procédure manuelle dans le README du site.
+- Fusion des PR du squelette en merge commit (pas de squash), pour que le commit pointé par le sous-module reste dans `main`.
+- Licence MIT pour le squelette.
+- Titre provisoire du site : « Mon site photo ».
+
 
 ### Seconde brique
 Espace administrateur avec Pages CMS.
@@ -285,5 +302,4 @@ Vente de tirages. À définir.
 - Nom de domaine.
 - Mode d'accès de ma compagne à Pages CMS (invitation par email ou compte GitHub).
 - Volume de photos attendu à terme (seuil de migration vers un stockage objet).
-- Les couleurs de base.
-- Le skill `/brique` est écrit pour la stack Rails : à adapter avant la première brique (stack, linters, vérifications, CI locale).
+- Les couleurs de base définitives (valeurs provisoires en place).
