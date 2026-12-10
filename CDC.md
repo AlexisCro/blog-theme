@@ -114,10 +114,10 @@ Si un service futur exige une clé privée, elle va dans les *secrets* GitHub Ac
 
 ### Accès
 - Je me connecte avec mon compte GitHub.
-- Ma compagne est invitée comme collaboratrice (par email via Pages CMS, ou avec un compte GitHub ayant accès au dépôt). Le mode retenu est tranché à la brique 2.
+- Ma compagne est invitée comme collaboratrice par email depuis Pages CMS (Collaborators). Elle se connecte avec cette adresse, sans compte GitHub.
 
 ### Ce qui remplace l'ancien dashboard
-- La liste des modules et leur configuration : une entrée « Modules » dans le CMS.
+- La liste des modules et leur configuration : un groupe par module dans le CMS, avec une entrée « Réglages du module » (`_index.md`) et la collection de ses contenus.
 - Le design : une entrée « Apparence » (`data/theme.yaml`).
 - Le suivi des visites : le tableau de bord GoatCounter (lien depuis le README du site).
 
@@ -126,15 +126,20 @@ Si un service futur exige une clé privée, elle va dans les *secrets* GitHub Ac
 Chaque module a un fichier `content/<module>/_index.md` dont l'en-tête porte sa configuration :
 ```yaml
 title: Blog              # nom affiché dans la navbar
-active: true             # module activé ou non
+weight: 1                # ordre dans la navbar
 font: lora               # optionnel, sinon police du site
 background_color: "#ffffff"
 text_color: "#333333"
+cascade:
+  build:
+    render: always       # module actif ; « never » pour le désactiver
 ```
+Le corps du fichier sert d'introduction à la page d'index du module.
 - Couleurs au format `#rrggbb` (sélecteur de couleur du CMS).
 - Polices disponibles (hébergées par le squelette) : Inter, Montserrat, Lora, Merriweather, Playfair Display, Source Code Pro.
-- **Module désactivé** : aucune page n'est générée (les URL répondent par la page 404 de GitHub Pages), son lien disparaît de la navbar et de la page d'accueil. Son contenu reste éditable dans le CMS pour préparer une ouverture.
-- Mécanisme pressenti : options de build de Hugo (`build.render: never`, `build.list: never`) pilotées par le champ « Actif ». À valider pendant la brique 3.
+- Police et couleurs du module sont validées comme celles du thème ; une valeur vide ou invalide retombe sur celle du site. Elles s'appliquent aux pages du module, pas à l'accueil ni à la 404.
+- **Module désactivé** (`cascade.build.render: never`, champ « État du module » du CMS) : Hugo ne génère aucune page de la section ni de ses contenus (les URL répondent par la page 404 de GitHub Pages), et elles sont absentes du sitemap. Son contenu reste éditable dans le CMS pour préparer une ouverture.
+- **Navbar** : un module y figure s'il est actif **et** qu'il a au moins un contenu publié, trié par `weight`. Le lien pointe vers l'index du module.
 
 ### Statut du contenu
 - Chaque article ou prestation a un champ `draft` (« Brouillon ») : Hugo n'inclut pas les brouillons au build.
@@ -171,24 +176,28 @@ Présente les prestations photographiques, avec tarifs et photos d'exemple. Dés
 ```yaml
 title: "Portraits"
 draft: false
+description: "Séances en lumière naturelle"   # SEO, optionnel
 photos:                  # 10 maximum, dans l'ordre de saisie
   - image: /images/portrait-01.jpg
     alt: "Portrait en lumière naturelle"
-prices:                  # affichés du moins cher au plus cher
+prices:                  # affichés du moins cher au plus cher, « sur devis » en dernier
   - name: "Séance courte"
-    amount: 120          # en euros, >= 0
+    kind: fixed          # fixed (prix fixe) | from (« à partir de ») | quote (« sur devis »)
+    amount: 120          # en euros, >= 0, décimales acceptées ; absent = sur devis
     description: "30 minutes, 10 photos retouchées"
 # corps : description en texte riche
 ```
 
 #### Espace vitrine
-- **Navbar** : le lien « Prestations » n'apparaît que si le module est actif et qu'au moins une prestation est publiée. Une seule prestation : lien direct. Plusieurs : menu déroulant des titres, par ordre alphabétique.
-- **Pas d'index** : `/prestations/` redirige vers la première prestation publiée (ordre alphabétique).
-- **Show** (`/prestations/<slug>/`) : titre, carrousel des photos, description, tarifs du moins cher au plus cher, au format français (« 120 € », « 250,50 € »). Dans le carrousel, chaque photo (paysage ou portrait) est centrée dans un cadre de hauteur fixe, sans recadrage. Sur mobile, le cadre s'adapte pour éviter les grandes bandes vides autour des photos paysage.
+- **Navbar** : un lien simple « Prestations » vers l'index, selon la règle commune des modules.
+- **Index** (`/prestations/`) : titre, introduction (corps du `_index.md`), puis une card par prestation, par ordre alphabétique : première photo recadrée en 4:5, titre et prix d'appel dans un bandeau en glassmorphism. Prix d'appel : le montant si un seul prix fixe, sinon « À partir de » le plus petit montant, sinon « Sur devis ». Avec **une seule** prestation publiée, l'index redirige vers elle (meta refresh, `noindex`, canonique vers la cible).
+- **Show** (`/prestations/<slug>/`) : titre, carrousel des photos, description, tarifs, puis un bouton « Me contacter » (`mailto:` vers l'email de `data/site.yaml`, sujet prérempli avec le nom de la prestation ; masqué si l'email est vide).
+- **Tarifs** : prix fixes et « à partir de » par montant croissant, puis « sur devis ». Format français (« 120 € », « 250,50 € », « 1 500 € »). Un montant absent ou négatif est traité comme « sur devis » plutôt que de faire échouer le build.
+- **Carrousel** : chaque photo (paysage ou portrait) est centrée entière, sans recadrage, dans un cadre de hauteur commune à fond transparent ; les coins arrondis sont portés par la photo. Sur mobile, cadre carré. Boutons précédent/suivant, compteur, flèches du clavier, respect de `prefers-reduced-motion`. Pas de visionneuse plein écran.
 
 #### Espace administrateur
-- Collection « Prestations » : liste, création, modification, suppression.
-- Formulaire : titre, brouillon, photos (image + texte alternatif), description, tarifs (nom, montant, description).
+- Groupe « Prestations » : « Réglages du module » (état, titre, ordre, police, couleurs, introduction) et « Liste des prestations ».
+- Formulaire : titre, brouillon (coché par défaut à la création), description SEO, photos (image + texte alternatif), tarifs (nom, type, montant, description), description en texte riche.
 
 ### Galeries
 À définir.
@@ -260,12 +269,13 @@ Espace administrateur avec Pages CMS.
 - `.pages.yml` de référence copié dans `exampleSite/` du squelette.
 - Vérifier le format produit par le champ texte riche (Markdown ou HTML) et configurer Hugo en conséquence.
 
+**Avancement** : l'essentiel est fait avec la brique 4 (médias, réglages du site, apparence, `.pages.yml` de référence, texte riche en Markdown, déploiement à l'enregistrement vérifié). Reste à tester l'accès de ma compagne.
+
 ### Troisième brique
 Module Blog, selon la description de la section Modules.
 
 **Résultat attendu** :
-- Mécanisme commun d'activation et de configuration des modules (`_index.md`), réutilisable par les modules suivants.
-- Entrée « Modules » ou configuration du Blog dans le CMS.
+- Configuration du Blog dans le CMS, sur le modèle du groupe « Prestations » (le mécanisme commun des modules est fait à la brique 4).
 - Collection « Blog » dans le CMS.
 - Index paginé, filtre JavaScript, show, render hook d'images, balises SEO.
 
@@ -276,6 +286,18 @@ Module Prestations, selon la description de la section Modules.
 - Collection « Prestations » dans le CMS (photos et tarifs en listes d'objets).
 - Navbar (lien simple ou menu déroulant), redirection de `/prestations/`, show avec carrousel et tarifs.
 - Carrousel et menu déroulant en JavaScript vanilla, accessibles au clavier (flèches, Échap).
+
+**Décisions prises** (brique réalisée avant les briques 2 et 3, squelette `v0.2.0`, ajustement `v0.2.1`) :
+- Périmètre élargi : mécanisme commun des modules, chaîne de traitement des images et configuration Pages CMS, réutilisés par les modules suivants.
+- Activation par `cascade.build.render` dans `_index.md`, vérifiée : module inactif = aucune page, aucune entrée de sitemap, absent de la navbar. Remplace le champ `active` de la brique 1.
+- Navbar : lien simple vers l'index plutôt qu'un menu déroulant ; index de cards plutôt qu'une redirection systématique (redirection seulement avec une prestation unique).
+- Tarifs de trois types (fixe, « à partir de », « sur devis ») ; les montants décimaux saisis dans Pages CMS sont acceptés et bien affichés (testé).
+- Contact par bouton `mailto:` en attendant le formulaire de la brique 6 ; `email` ajouté à `data/site.yaml`.
+- Images : partial `image.html` (orientation EXIF corrigée, variantes WebP 480 à 2400 px plafonnées à la taille d'origine, `width`/`height`, recadrage optionnel), render hook pour les images du contenu, image Open Graph en JPEG 1200 px. Une image référencée mais absente fait échouer le build avec un message explicite.
+- Pages CMS : un groupe par module ; à l'enregistrement le CMS n'écrit que les clés déclarées dans `.pages.yml`, donc toute nouvelle clé de front matter doit y être déclarée ; les nouvelles prestations sont en brouillon par défaut ; limite de 3 Mo par fichier envoyé.
+- Accessibilité : la photo des cards a un `alt` vide (le titre de la card suffit), d'où `IgnoreAltEmpty` dans htmltest.
+- Site réel : le module est livré inactif et vide, à remplir depuis le CMS. Ses photos vont dans `site/assets/images/` ; seules les photos de démonstration de l'`exampleSite` vivent dans le squelette.
+- Carrousel (`v0.2.1`) : fond du cadre transparent pour se fondre dans le fond de page.
 
 ### Cinquième brique
 Page d'accueil de l'espace vitrine, configurable depuis le CMS (`data/home.yaml`).
@@ -300,6 +322,5 @@ Vente de tirages. À définir.
 
 ## Points ouverts
 - Nom de domaine.
-- Mode d'accès de ma compagne à Pages CMS (invitation par email ou compte GitHub).
 - Volume de photos attendu à terme (seuil de migration vers un stockage objet).
 - Les couleurs de base définitives (valeurs provisoires en place).
