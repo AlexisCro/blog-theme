@@ -1,0 +1,10 @@
+{{/* Page d'une prestation : titre, carrousel, description, tarifs, appel à l'action. */}}
+{{ define "main" }}
+  <article class="container prestation">
+    <h1 class="page-title">{{ .Title }}</h1>
+    {{ with .Params.photos }}{{ partial "carousel.html" (dict "photos" . "title" $.Title) }}{{ end }}
+    {{ with .Content }}<div class="prose">{{ . }}</div>{{ end }}
+    {{ with .Params.prices }}{{ partial "prestations/prices.html" . }}{{ end }}
+    {{ partial "contact-button.html" (dict "subject" (i18n "contact_subject" (dict "Title" .Title))) }}
+  </article>
+{{ end }}

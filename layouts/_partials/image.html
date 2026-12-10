@@ -1,0 +1,50 @@
+{{/*
+  Image responsive à partir d'une image de assets/images/.
+
+  Paramètres (dict) :
+  - src     : chemin écrit par le CMS, ex. "/images/portrait.jpg" (obligatoire)
+  - alt     : texte alternatif (obligatoire, peut être vide pour une image décorative)
+  - sizes   : attribut sizes (défaut "100vw")
+  - class   : classe CSS de la balise <img>
+  - loading : "lazy" (défaut) ou "eager"
+  - crop    : "4x5", "1x1"… pour recadrer au centre (optionnel)
+
+  Génère des variantes WebP (480 à 2400 px, jamais plus larges que l'original),
+  corrige l'orientation EXIF et renseigne width/height pour éviter les sauts de mise en page.
+  Une image introuvable fait échouer le build avec un message explicite.
+*/}}
+{{- $src := .src | default "" | string -}}
+{{- $path := strings.TrimPrefix "/" $src -}}
+{{- $img := resources.Get $path -}}
+{{- if not $img -}}
+  {{- errorf "Image introuvable : %q. Elle doit se trouver dans assets/%s." $src $path -}}
+{{- end -}}
+{{- $img = $img.Filter images.AutoOrient -}}
+
+{{- with .crop -}}
+  {{- $ratio := split . "x" -}}
+  {{- $w := $img.Width -}}
+  {{- $h := int (div (mul (float $w) (float (index $ratio 1))) (float (index $ratio 0))) -}}
+  {{- if gt $h $img.Height -}}
+    {{- $h = $img.Height -}}
+    {{- $w = int (div (mul (float $h) (float (index $ratio 0))) (float (index $ratio 1))) -}}
+  {{- end -}}
+  {{- $img = $img.Crop (printf "%dx%d Center" $w $h) -}}
+{{- end -}}
+
+{{- $widths := slice -}}
+{{- range slice 480 800 1200 1600 2400 -}}
+  {{- if le . $img.Width }}{{ $widths = $widths | append . }}{{ end -}}
+{{- end -}}
+{{- if not $widths }}{{ $widths = slice $img.Width }}{{ end -}}
+
+{{- $srcset := slice -}}
+{{- $fallback := "" -}}
+{{- range $widths -}}
+  {{- $variant := $img.Resize (printf "%dx webp q80" .) -}}
+  {{- $srcset = $srcset | append (printf "%s %dw" $variant.RelPermalink .) -}}
+  {{- if or (not $fallback) (le . 1600) }}{{ $fallback = $variant }}{{ end -}}
+{{- end -}}
+
+<img src="{{ $fallback.RelPermalink }}" srcset="{{ delimit $srcset ", " }}" sizes="{{ .sizes | default "100vw" }}" width="{{ $fallback.Width }}" height="{{ $fallback.Height }}" alt="{{ .alt | default "" }}" loading="{{ .loading | default "lazy" }}" decoding="async"{{ with .class }} class="{{ . }}"{{ end }}>
+{{- /* Fin du partial */ -}}

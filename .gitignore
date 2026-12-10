@@ -1,6 +1,6 @@
 # Sorties de build Hugo
 public/
-resources/_gen/
+**/resources/_gen/
 .hugo_build.lock
 
 # Système et éditeurs
@@ -15,3 +15,6 @@ resources/_gen/
 
 # Cache et journal de htmltest
 tmp/
+
+# Généré par js.Build de Hugo (aide pour les éditeurs)
+jsconfig.json

@@ -1,0 +1,23 @@
+{{/*
+  Carrousel de photos (prestations, et plus tard galeries).
+  Paramètres (dict) : photos (liste de {image, alt}), title (nom de l'ensemble, pour l'accessibilité).
+  Sans JavaScript : défilement horizontal natif avec aimantation. Avec : boutons, compteur, flèches du clavier.
+*/}}
+{{- $photos := .photos -}}
+{{- $total := len $photos -}}
+<section class="carousel" data-carousel aria-roledescription="{{ i18n "carousel_role" }}" aria-label="{{ i18n "carousel_label" (dict "Title" .title) }}">
+  <div class="carousel__track" data-carousel-track tabindex="0">
+    {{- range $i, $photo := $photos }}
+    <figure class="carousel__slide" aria-roledescription="{{ i18n "carousel_slide_role" }}" aria-label="{{ i18n "carousel_slide_label" (dict "Index" (add $i 1) "Total" $total) }}">
+      {{ partial "image.html" (dict "src" $photo.image "alt" $photo.alt "loading" (cond (eq $i 0) "eager" "lazy") "sizes" "(min-width: 72rem) 70rem, 100vw" "class" "carousel__image") }}
+    </figure>
+    {{- end }}
+  </div>
+  {{- if gt $total 1 }}
+  <div class="carousel__controls" data-carousel-controls hidden>
+    <button type="button" class="carousel__button" data-carousel-prev aria-label="{{ i18n "carousel_prev" }}">‹</button>
+    <span class="carousel__counter" data-carousel-counter aria-live="polite">1 / {{ $total }}</span>
+    <button type="button" class="carousel__button" data-carousel-next aria-label="{{ i18n "carousel_next" }}">›</button>
+  </div>
+  {{- end }}
+</section>

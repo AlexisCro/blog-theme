@@ -1,6 +1,7 @@
 {{/*
-  Variables CSS du thème, lues depuis data/theme.yaml (éditable dans le CMS).
-  Chaque valeur est validée : une couleur invalide ou une police inconnue retombe sur la valeur par défaut.
+  Variables CSS du thème, lues depuis data/theme.yaml (éditable dans le CMS),
+  puis surchargées par la configuration du module de la page courante (police, fond, texte).
+  Chaque valeur est validée (theme/color.html, theme/font.html) : une valeur invalide est ignorée.
   Les valeurs étant validées, le CSS produit peut être marqué sûr (safeCSS).
 */}}
 {{- $theme := hugo.Data.theme | default dict -}}
@@ -18,22 +19,26 @@
   "warning"    "#9a6416"
 -}}
 {{- $defaultFonts := dict "body" "inter" "headings" "playfair-display" -}}
-{{- $families := partial "fonts/families.html" . -}}
 
-{{- $css := ":root{" -}}
+{{- $vars := dict -}}
 {{- range $key, $default := $defaultColors -}}
-  {{- $value := index $colorsIn $key | default "" | string -}}
-  {{- if not (findRE `^#[0-9a-fA-F]{6}$` $value) -}}
-    {{- $value = $default -}}
-  {{- end -}}
-  {{- $css = printf "%s--color-%s:%s;" $css $key $value -}}
+  {{- $vars = merge $vars (dict (printf "color-%s" $key) (or (partial "theme/color.html" (index $colorsIn $key)) $default)) -}}
 {{- end -}}
 {{- range $key, $default := $defaultFonts -}}
-  {{- $font := index $fontsIn $key | default "" | string -}}
-  {{- if not (isset $families $font) -}}
-    {{- $font = $default -}}
-  {{- end -}}
-  {{- $css = printf "%s--font-%s:%s;" $css $key (index $families $font) -}}
+  {{- $vars = merge $vars (dict (printf "font-%s" $key) (or (partial "theme/font.html" (index $fontsIn $key)) (partial "theme/font.html" $default))) -}}
 {{- end -}}
-{{- $css = printf "%s}" $css -}}
-<style>{{ $css | safeCSS }}</style>
+
+{{- /* Surcharge du module : section de premier niveau de la page (hors accueil et 404). */ -}}
+{{- if and (not .IsHome) (ne .Kind "404") -}}
+  {{- with .FirstSection -}}
+    {{- with partial "theme/color.html" .Params.background_color }}{{ $vars = merge $vars (dict "color-background" .) }}{{ end -}}
+    {{- with partial "theme/color.html" .Params.text_color }}{{ $vars = merge $vars (dict "color-text" .) }}{{ end -}}
+    {{- with partial "theme/font.html" .Params.font }}{{ $vars = merge $vars (dict "font-body" .) }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $css := "" -}}
+{{- range $name, $value := $vars -}}
+  {{- $css = printf "%s--%s:%s;" $css $name $value -}}
+{{- end -}}
+<style>{{ printf ":root{%s}" $css | safeCSS }}</style>

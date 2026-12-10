@@ -1,0 +1,16 @@
+{{/*
+  Image de partage (Open Graph) : `cover` de la page, sinon sa première photo (`photos`).
+  Générée en JPEG 1200 px, le format le mieux accepté par les réseaux sociaux.
+*/}}
+{{- $src := .Params.cover -}}
+{{- if not $src -}}
+  {{- with .Params.photos }}{{ $src = (index . 0).image }}{{ end -}}
+{{- end -}}
+{{- with $src -}}
+  {{- with resources.Get (strings.TrimPrefix "/" .) -}}
+    {{- $img := (.Filter images.AutoOrient).Resize "1200x jpg q80" }}
+<meta property="og:image" content="{{ $img.Permalink }}">
+<meta property="og:image:width" content="{{ $img.Width }}">
+<meta property="og:image:height" content="{{ $img.Height }}">
+  {{- end -}}
+{{- end -}}

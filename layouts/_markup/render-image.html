@@ -1,0 +1,10 @@
+{{/*
+  Images insérées dans un texte riche (Markdown) : les images du site (/images/…) passent
+  par le traitement responsive ; une URL externe est affichée telle quelle.
+*/}}
+{{- $dest := .Destination | safeURL -}}
+{{- if strings.HasPrefix .Destination "/images/" -}}
+  <span class="content-image">{{ partial "image.html" (dict "src" .Destination "alt" .Text "sizes" "(min-width: 48rem) 46rem, 100vw" "class" "content-image__img") }}</span>
+{{- else -}}
+  <img src="{{ $dest }}" alt="{{ .Text }}" loading="lazy" decoding="async" class="content-image__img">
+{{- end -}}

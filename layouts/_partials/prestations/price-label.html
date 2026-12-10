@@ -1,0 +1,8 @@
+{{/* Libellé d'un tarif normalisé (voir sorted-prices.html). */}}
+{{- $label := i18n "price_quote" -}}
+{{- if eq .kind "fixed" -}}
+  {{- $label = partial "prestations/amount.html" .amount -}}
+{{- else if eq .kind "from" -}}
+  {{- $label = i18n "price_from" (dict "Price" (partial "prestations/amount.html" .amount)) -}}
+{{- end -}}
+{{- return $label -}}
